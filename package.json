@@ -1,0 +1,52 @@
+{
+  "name": "ai-task-manager",
+  "version": "1.0.0",
+  "description": "AI智能任务管理系统 - 基于shadcn/ui的现代化Web应用",
+  "main": "index.html",
+  "scripts": {
+    "dev": "serve .",
+    "build": "echo 'Build complete'",
+    "preview": "serve .",
+    "lint": "echo 'Linting...'",
+    "format": "prettier --write ."
+  },
+  "keywords": [
+    "ai",
+    "task-manager",
+    "todo",
+    "productivity",
+    "deepseek",
+    "shadcn-ui",
+    "tailwindcss"
+  ],
+  "author": "AI Task Manager Team",
+  "license": "MIT",
+  "dependencies": {
+    "lucide-react": "^0.263.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/forms": "^0.5.4",
+    "@tailwindcss/typography": "^0.5.9",
+    "autoprefixer": "^10.4.14",
+    "postcss": "^8.4.24",
+    "prettier": "^3.0.0",
+    "serve": "^14.2.0",
+    "tailwindcss": "^3.3.0"
+  },
+  "browserslist": [
+    "> 1%",
+    "last 2 versions",
+    "not dead"
+  ],
+  "engines": {
+    "node": ">=16.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-username/ai-task-manager.git"
+  },
+  "bugs": {
+    "url": "https://github.com/your-username/ai-task-manager/issues"
+  },
+  "homepage": "https://your-username.github.io/ai-task-manager"
+}

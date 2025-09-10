@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI智能任务管理系统</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        border: "hsl(var(--border))",
+                        input: "hsl(var(--input))",
+                        ring: "hsl(var(--ring))",
+                        background: "hsl(var(--background))",
+                        foreground: "hsl(var(--foreground))",
+                        primary: {
+                            DEFAULT: "hsl(var(--primary))",
+                            foreground: "hsl(var(--primary-foreground))",
+                        },
+                        secondary: {
+                            DEFAULT: "hsl(var(--secondary))",
+                            foreground: "hsl(var(--secondary-foreground))",
+                        },
+                        destructive: {
+                            DEFAULT: "hsl(var(--destructive))",
+                            foreground: "hsl(var(--destructive-foreground))",
+                        },
+                        muted: {
+                            DEFAULT: "hsl(var(--muted))",
+                            foreground: "hsl(var(--muted-foreground))",
+                        },
+                        accent: {
+                            DEFAULT: "hsl(var(--accent))",
+                            foreground: "hsl(var(--accent-foreground))",
+                        },
+                        popover: {
+                            DEFAULT: "hsl(var(--popover))",
+                            foreground: "hsl(var(--popover-foreground))",
+                        },
+                        card: {
+                            DEFAULT: "hsl(var(--card))",
+                            foreground: "hsl(var(--card-foreground))",
+                        },
+                    },
+                    borderRadius: {
+                        lg: "var(--radius)",
+                        md: "calc(var(--radius) - 2px)",
+                        sm: "calc(var(--radius) - 4px)",
+                    },
+                },
+            },
+        }
+    </script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-background font-sans antialiased">
+    <!-- 顶部导航栏 -->
+    <header class="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+        <div class="container flex h-14 items-center">
+            <div class="mr-4 hidden md:flex">
+                <a class="mr-6 flex items-center space-x-2" href="/">
+                    <i class="fas fa-brain h-6 w-6"></i>
+                    <span class="hidden font-bold sm:inline-block">AI任务管理</span>
+                </a>
+            </div>
+            
+            <div class="flex flex-1 items-center justify-between space-x-2 md:justify-end">
+                <div class="w-full flex-1 md:w-auto md:flex-none">
+                    <span class="text-sm text-muted-foreground" id="todayDate"></span>
+                </div>
+                
+                <nav class="flex items-center space-x-2">
+                    <button class="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground h-10 w-10" id="settingsBtn">
+                        <i class="fas fa-cog h-4 w-4"></i>
+                    </button>
+                    <button class="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground h-10 w-10" id="profileBtn">
+                        <i class="fas fa-user h-4 w-4"></i>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区域 -->
+    <main class="flex-1 space-y-4 p-8 pt-6">
+        <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
+            
+            <!-- 左侧主要内容区 -->
+            <div class="col-span-full lg:col-span-4">
+                <!-- 任务输入卡片 -->
+                <div class="rounded-lg border bg-card text-card-foreground shadow-sm mb-4">
+                    <div class="flex flex-col space-y-1.5 p-6">
+                        <div class="flex items-center space-x-2">
+                            <i class="fas fa-magic h-5 w-5 text-primary"></i>
+                            <h3 class="text-2xl font-semibold leading-none tracking-tight">输入您的任务</h3>
+                        </div>
+                        <p class="text-sm text-muted-foreground">描述您需要完成的事项，AI将为您智能分析和安排</p>
+                    </div>
+                    <div class="p-6 pt-0">
+                        <div class="grid w-full gap-3">
+                            <textarea
+                                id="taskInput"
+                                class="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 resize-none"
+                                placeholder="告诉我您需要做什么...&#10;例如：明天要开会讨论项目进度，还要去健身房锻炼1小时，晚上学习Python编程"
+                                rows="4"
+                            ></textarea>
+                            
+                            <!-- 分析状态 -->
+                            <div class="hidden items-center space-x-2 rounded-md bg-muted px-3 py-2" id="analyzingState">
+                                <div class="h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent"></div>
+                                <span class="text-sm text-muted-foreground">AI正在分析您的任务...</span>
+                            </div>
+                            
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs text-muted-foreground">
+                                    <span id="charCount">0</span> / 500 字符
+                                </span>
+                                <button id="analyzeBtn" class="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2">
+                                    <i class="fas fa-robot mr-2 h-4 w-4"></i>
+                                    AI分析
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 今日安排卡片 -->
+                <div class="rounded-lg border bg-card text-card-foreground shadow-sm">
+                    <div class="flex flex-col space-y-1.5 p-6">
+                        <div class="flex items-center space-x-2">
+                            <i class="fas fa-calendar-day h-5 w-5 text-primary"></i>
+                            <h3 class="text-2xl font-semibold leading-none tracking-tight">今日安排</h3>
+                        </div>
+                    </div>
+                    <div class="p-6 pt-0">
+                        <div class="space-y-4" id="timeline">
+                            <div class="flex flex-col items-center justify-center py-8 text-center">
+                                <i class="fas fa-clock h-12 w-12 text-muted-foreground/50 mb-4"></i>
+                                <p class="text-muted-foreground">输入任务后，AI将为您生成智能时间安排</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右侧边栏 -->
+            <div class="col-span-full lg:col-span-3 space-y-4">
+                
+                <!-- 统计卡片 -->
+                <div class="rounded-lg border bg-card text-card-foreground shadow-sm">
+                    <div class="flex flex-col space-y-1.5 p-6">
+                        <h3 class="text-lg font-semibold leading-none tracking-tight">今日统计</h3>
+                    </div>
+                    <div class="p-6 pt-0">
+                        <div class="grid grid-cols-3 gap-4">
+                            <div class="flex flex-col items-center space-y-2">
+                                <div class="text-2xl font-bold text-primary" id="totalTasks">0</div>
+                                <p class="text-xs text-muted-foreground">总任务</p>
+                            </div>
+                            <div class="flex flex-col items-center space-y-2">
+                                <div class="text-2xl font-bold text-green-600" id="completedTasks">0</div>
+                                <p class="text-xs text-muted-foreground">已完成</p>
+                            </div>
+                            <div class="flex flex-col items-center space-y-2">
+                                <div class="text-2xl font-bold text-blue-600" id="estimatedTime">0h</div>
+                                <p class="text-xs text-muted-foreground">预计时间</p>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <div class="w-full bg-secondary rounded-full h-2">
+                                <div class="bg-primary h-2 rounded-full transition-all duration-300" id="progressFill" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 快捷操作卡片 -->
+                <div class="rounded-lg border bg-card text-card-foreground shadow-sm">
+                    <div class="flex flex-col space-y-1.5 p-6">
+                        <h3 class="text-lg font-semibold leading-none tracking-tight">快捷操作</h3>
+                    </div>
+                    <div class="p-6 pt-0">
+                        <div class="grid gap-2">
+                            <button id="addWorkBtn" class="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2 justify-start">
+                                <i class="fas fa-briefcase mr-2 h-4 w-4"></i>
+                                添加工作任务
+                            </button>
+                            <button id="addPersonalBtn" class="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2 justify-start">
+                                <i class="fas fa-home mr-2 h-4 w-4"></i>
+                                添加生活任务
+                            </button>
+                            <button id="addLearningBtn" class="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2 justify-start">
+                                <i class="fas fa-graduation-cap mr-2 h-4 w-4"></i>
+                                添加学习任务
+                            </button>
+                            <button id="clearAllBtn" class="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-destructive bg-background hover:bg-destructive hover:text-destructive-foreground h-10 px-4 py-2 justify-start">
+                                <i class="fas fa-trash mr-2 h-4 w-4"></i>
+                                清空所有任务
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 任务分类卡片 -->
+                <div class="rounded-lg border bg-card text-card-foreground shadow-sm">
+                    <div class="flex flex-col space-y-1.5 p-6">
+                        <div class="flex items-center space-x-2">
+                            <i class="fas fa-tags h-5 w-5 text-primary"></i>
+                            <h3 class="text-lg font-semibold leading-none tracking-tight">任务分类</h3>
+                        </div>
+                    </div>
+                    <div class="p-6 pt-0">
+                        <div class="space-y-4" id="taskCategories">
+                            <div class="flex flex-col items-center justify-center py-8 text-center">
+                                <i class="fas fa-list h-12 w-12 text-muted-foreground/50 mb-4"></i>
+                                <p class="text-muted-foreground">AI分析后将按类别展示您的任务</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Toast通知 -->
+    <div id="notification" class="fixed top-4 right-4 z-50 opacity-0 pointer-events-none transition-opacity duration-300">
+        <div class="rounded-lg border bg-background p-4 shadow-lg">
+            <div class="flex items-center space-x-2">
+                <i class="fas fa-bell h-4 w-4"></i>
+                <span class="text-sm font-medium" id="notificationText"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 任务详情Dialog -->
+    <div id="taskModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-background/80 backdrop-blur-sm">
+        <div class="relative z-50 grid w-full max-w-lg gap-4 border bg-background p-6 shadow-lg duration-200 rounded-lg">
+            <div class="flex flex-col space-y-1.5 text-center sm:text-left">
+                <h2 class="text-lg font-semibold leading-none tracking-tight">任务详情</h2>
+                <button id="modalClose" class="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none">
+                    <i class="fas fa-times h-4 w-4"></i>
+                </button>
+            </div>
+            <div id="modalBody" class="space-y-4">
+                <!-- 动态内容 -->
+            </div>
+            <div class="flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2">
+                <button id="modalCancel" class="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2">取消</button>
+                <button id="modalConfirm" class="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2">确认</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="demo-data.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
