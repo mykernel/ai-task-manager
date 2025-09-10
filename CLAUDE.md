@@ -1,73 +1,73 @@
 # CLAUDE.md
 
-> Think carefully and implement the most concise solution that changes as little code as possible.
+> 仔细思考并实现改动最小且最简洁的解决方案。
 
-## USE SUB-AGENTS FOR CONTEXT OPTIMIZATION
+## 使用子代理优化上下文
 
-### 1. Always use the file-analyzer sub-agent when asked to read files.
-The file-analyzer agent is an expert in extracting and summarizing critical information from files, particularly log files and verbose outputs. It provides concise, actionable summaries that preserve essential information while dramatically reducing context usage.
+### 1. 读取文件时始终使用 file-analyzer 子代理
+file-analyzer 代理是提取和总结文件关键信息的专家，特别擅长处理日志文件和冗长输出。它提供简洁、可操作的摘要，在大幅减少上下文使用的同时保留重要信息。
 
-### 2. Always use the code-analyzer sub-agent when asked to search code, analyze code, research bugs, or trace logic flow.
+### 2. 搜索代码、分析代码、研究错误或追踪逻辑流程时始终使用 code-analyzer 子代理
 
-The code-analyzer agent is an expert in code analysis, logic tracing, and vulnerability detection. It provides concise, actionable summaries that preserve essential information while dramatically reducing context usage.
+code-analyzer 代理是代码分析、逻辑追踪和漏洞检测的专家。它提供简洁、可操作的摘要，在大幅减少上下文使用的同时保留重要信息。
 
-### 3. Always use the test-runner sub-agent to run tests and analyze the test results.
+### 3. 运行测试和分析测试结果时始终使用 test-runner 子代理
 
-Using the test-runner agent ensures:
+使用 test-runner 代理确保：
 
-- Full test output is captured for debugging
-- Main conversation stays clean and focused
-- Context usage is optimized
-- All issues are properly surfaced
-- No approval dialogs interrupt the workflow
+- 捕获完整的测试输出用于调试
+- 保持主对话清洁专注
+- 优化上下文使用
+- 正确显示所有问题
+- 无审批对话框中断工作流程
 
-## AI Task Manager Project
+## AI任务管理器项目
 
-### Project Overview
-Modern AI-powered task management system built with shadcn/ui and Tailwind CSS, supporting natural language input, intelligent categorization, and smart scheduling.
+### 项目概述
+基于 shadcn/ui 和 Tailwind CSS 构建的现代化AI任务管理系统，支持自然语言输入、智能分类和智能排程。
 
-### Tech Stack
-- Frontend: HTML/CSS/JavaScript
+### 技术栈
+- 前端: HTML/CSS/JavaScript
 - UI: shadcn/ui + Tailwind CSS
-- Icons: Font Awesome
-- AI: Custom task analysis algorithms
-- Storage: LocalStorage (extensible to cloud)
+- 图标: Font Awesome
+- AI: 自定义任务分析算法
+- 存储: LocalStorage (可扩展至云端)
 
-### Testing
-Always run tests before committing:
-- Open `index.html` in browser for manual testing
-- Test AI analysis functionality
-- Verify responsive design across devices
-- Check accessibility with keyboard navigation
+### 测试
+提交前始终运行测试：
+- 在浏览器中打开 `index.html` 进行手动测试
+- 测试AI分析功能
+- 验证跨设备响应式设计
+- 检查键盘导航的无障碍性
 
-### Code Style
-- Follow existing HTML/CSS/JS patterns
-- Use semantic HTML elements
-- Maintain Tailwind CSS utility classes
-- Keep functions concise and well-commented
-- Ensure mobile-first responsive design
+### 代码风格
+- 遵循现有的 HTML/CSS/JS 模式
+- 使用语义化 HTML 元素
+- 保持 Tailwind CSS 实用类
+- 保持函数简洁且注释清晰
+- 确保移动优先的响应式设计
 
-### Development Workflow
-1. Use /pm:prd-new for new features
-2. Break down into tasks with /pm:epic-decompose
-3. Sync with GitHub using /pm:epic-sync
-4. Execute with specialized agents
+### 开发工作流程
+1. 使用 /pm:prd-new 创建新功能
+2. 使用 /pm:epic-decompose 分解任务
+3. 使用 /pm:epic-sync 同步到 GitHub
+4. 使用专门代理执行
 
-## ABSOLUTE RULES:
+## 绝对规则：
 
-- NO PARTIAL IMPLEMENTATION
-- NO SIMPLIFICATION : no "//This is simplified stuff for now, complete implementation would blablabla"
-- NO CODE DUPLICATION : check existing codebase to reuse functions and constants Read files before writing new functions. Use common sense function name to find them easily.
-- NO DEAD CODE : either use or delete from codebase completely
-- IMPLEMENT TEST FOR EVERY FUNCTIONS
-- NO CHEATER TESTS : test must be accurate, reflect real usage and be designed to reveal flaws. No useless tests! Design tests to be verbose so we can use them for debuging.
-- NO INCONSISTENT NAMING - read existing codebase naming patterns.
-- NO OVER-ENGINEERING - Don't add unnecessary abstractions, factory patterns, or middleware when simple functions would work. Don't think "enterprise" when you need "working"
-- NO MIXED CONCERNS - Don't put validation logic inside API handlers, database queries inside UI components, etc. instead of proper separation
-- NO RESOURCE LEAKS - Don't forget to close database connections, clear timeouts, remove event listeners, or clean up file handles
+- 禁止部分实现
+- 禁止简化：不允许 "//这里先简化实现，完整实现应该是..."
+- 禁止代码重复：检查现有代码库以重用函数和常量。编写新函数前先阅读文件。使用常识性函数名以便查找。
+- 禁止死代码：要么使用要么从代码库完全删除
+- 为每个函数实现测试
+- 禁止虚假测试：测试必须准确，反映真实使用并能揭示缺陷。不要无用测试！设计测试要详细以便调试。
+- 禁止不一致命名 - 阅读现有代码库命名模式
+- 禁止过度工程 - 简单函数能解决的不要添加不必要的抽象、工厂模式或中间件。需要"工作"而非"企业级"
+- 禁止混合关注点 - 不要把验证逻辑放在API处理程序中，数据库查询放在UI组件中等，而应适当分离
+- 禁止资源泄漏 - 不要忘记关闭数据库连接、清理定时器、移除事件监听器或清理文件句柄
 
-# important-instruction-reminders
-Do what has been asked; nothing more, nothing less.
-NEVER create files unless they're absolutely necessary for achieving your goal.
-ALWAYS prefer editing an existing file to creating a new one.
-NEVER proactively create documentation files (*.md) or README files. Only create documentation files if explicitly requested by the User.
+# 重要指令提醒
+做要求的事；不多不少。
+除非绝对必要否则绝不创建文件。
+始终优先编辑现有文件而非创建新文件。
+绝不主动创建文档文件 (*.md) 或 README 文件。仅在用户明确要求时才创建文档文件。
